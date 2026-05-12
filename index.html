@@ -26,23 +26,35 @@
   --text:     #ddd5c0;
   --muted:    #58524a;
   --border:   rgba(201,168,76,0.13);
+  /* Responsive moon size: scales with the smaller of vw/vh, capped at 260px */
+  --moon-sz:  clamp(148px, min(41vw, 27vh), 260px);
+  --gap:      clamp(7px, 1.6vh, 24px);
+  --pad-x:    clamp(16px, 5vw, 36px);
+  --pad-y:    clamp(12px, 3vh, 44px);
 }
 
-html { overflow-x: hidden; }
+/* Lock the whole page to the viewport — no body scroll */
+html {
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
 
 body {
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  min-height: 100vh;
-  min-height: -webkit-fill-available;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: env(safe-area-inset-top);
+  /* iPhone notch / Dynamic Island / home indicator */
+  padding-top:    env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+  padding-left:   env(safe-area-inset-left);
+  padding-right:  env(safe-area-inset-right);
 }
 
 #stars {
@@ -52,45 +64,48 @@ body {
   pointer-events: none;
 }
 
+/* ── Main wrapper: fills full height, no overflow ─────── */
 .container {
   position: relative;
   z-index: 1;
   width: 100%;
   max-width: 660px;
-  padding: 52px 28px 72px;
+  height: 100%;
+  padding: var(--pad-y) var(--pad-x);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 30px;
+  gap: var(--gap);
+  overflow: hidden;
 }
 
-/* ── Header ─────────────────────────────── */
-.header { text-align: center; }
+/* ── Header ──────────────────────────────────────────── */
+.header { text-align: center; flex-shrink: 0; }
 .header h1 {
-  font-size: clamp(2rem, 5.5vw, 2.9rem);
+  font-size: clamp(1.45rem, 4.8vw, 2.9rem);
   font-weight: 300;
-  letter-spacing: 0.40em;
+  letter-spacing: 0.38em;
   text-transform: uppercase;
   line-height: 1;
 }
 .header p {
-  margin-top: 9px;
+  margin-top: 5px;
   font-style: italic;
-  font-size: 1rem;
+  font-size: clamp(0.7rem, 1.9vw, 1rem);
   color: var(--muted);
   letter-spacing: 0.08em;
 }
 
-/* ── Moon ───────────────────────────────── */
+/* ── Moon ────────────────────────────────────────────── */
 .moon-wrap {
   position: relative;
-  width: 260px;
-  height: 260px;
+  width: var(--moon-sz);
+  height: var(--moon-sz);
   flex-shrink: 0;
 }
 .moon-glow {
   position: absolute;
-  inset: -70px;
+  inset: -32%;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(201,168,76,0.11) 0%, transparent 62%);
   transition: opacity 0.8s ease;
@@ -100,50 +115,55 @@ body {
   position: relative;
   z-index: 1;
   display: block;
+  /* CSS-scale the canvas to fill the wrapper; internal resolution stays 260px */
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
 }
 
-/* ── Phase info ─────────────────────────── */
+/* ── Phase info ──────────────────────────────────────── */
 .phase-info {
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: clamp(2px, 0.6vh, 7px);
+  flex-shrink: 0;
 }
 .phase-name {
-  font-size: 2.1rem;
+  font-size: clamp(1.3rem, 4.2vw, 2.1rem);
   font-weight: 400;
   letter-spacing: 0.13em;
   transition: opacity 0.25s;
+  line-height: 1.1;
 }
 .phase-illum {
   font-family: 'Space Mono', monospace;
-  font-size: 0.70rem;
+  font-size: clamp(0.52rem, 1.5vw, 0.70rem);
   letter-spacing: 0.22em;
   color: var(--gold);
 }
 .phase-desc {
   font-style: italic;
-  font-size: 0.97rem;
-  line-height: 1.80;
+  font-size: clamp(0.76rem, 2.1vw, 0.97rem);
+  line-height: 1.60;
   color: var(--muted);
   max-width: 430px;
 }
 
-/* ── Slider area ────────────────────────── */
-.slider-area { width: 100%; }
+/* ── Slider area ─────────────────────────────────────── */
+.slider-area { width: 100%; flex-shrink: 0; }
 
 .ticks-wrap {
   position: relative;
-  height: 62px;
-  margin-bottom: 5px;
+  height: clamp(46px, 6.8vh, 62px);
+  margin-bottom: 4px;
 }
 .tick {
   position: absolute;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   transform: translateX(-50%);
   cursor: pointer;
   transition: opacity 0.18s;
@@ -152,12 +172,12 @@ body {
 .tick canvas { display: block; }
 .tick-label {
   font-family: 'Space Mono', monospace;
-  font-size: 0.44rem;
+  font-size: clamp(0.33rem, 0.95vw, 0.44rem);
   letter-spacing: 0.03em;
   color: var(--muted);
   text-align: center;
   white-space: pre;
-  line-height: 1.35;
+  line-height: 1.30;
   transition: color 0.3s;
 }
 .tick.active .tick-label { color: var(--gold); }
@@ -170,17 +190,22 @@ input[type=range] {
   background: var(--border);
   outline: none;
   cursor: pointer;
+  /* Prevent iOS from treating horizontal drag as page scroll */
+  touch-action: none;
 }
 input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 16px; height: 16px;
+  /* Larger touch target on mobile */
+  width: clamp(18px, 4.5vw, 22px);
+  height: clamp(18px, 4.5vw, 22px);
   border-radius: 50%;
   background: var(--gold);
   cursor: pointer;
   box-shadow: 0 0 10px rgba(201,168,76,0.75), 0 0 22px rgba(201,168,76,0.28);
 }
 input[type=range]::-moz-range-thumb {
-  width: 16px; height: 16px;
+  width: clamp(18px, 4.5vw, 22px);
+  height: clamp(18px, 4.5vw, 22px);
   border-radius: 50%;
   background: var(--gold);
   border: none;
@@ -190,36 +215,57 @@ input[type=range]::-moz-range-thumb {
 
 .between-label {
   font-family: 'Space Mono', monospace;
-  font-size: 0.57rem;
+  font-size: clamp(0.44rem, 1.2vw, 0.57rem);
   letter-spacing: 0.13em;
   color: var(--muted);
   text-align: center;
-  height: 15px;
-  margin-top: 10px;
+  height: 13px;
+  margin-top: 7px;
 }
 
-/* ── Facts ──────────────────────────────── */
+/* ── Facts panel: flex-grows into remaining space ─────── */
 .facts {
   width: 100%;
   border: 1px solid var(--border);
-  padding: 22px 26px;
+  padding: clamp(10px, 1.8vh, 22px) clamp(12px, 3.2vw, 26px);
   background: rgba(7,9,18,0.65);
+  /* Absorb all remaining height; list scrolls inside */
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 .facts h3 {
   font-family: 'Space Mono', monospace;
-  font-size: 0.58rem;
+  font-size: clamp(0.46rem, 1.3vw, 0.58rem);
   letter-spacing: 0.22em;
   color: var(--gold);
   text-transform: uppercase;
-  margin-bottom: 16px;
+  margin-bottom: clamp(7px, 1.3vh, 16px);
+  flex-shrink: 0;
 }
-.facts ul { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+/* The list itself scrolls if facts overflow — clean isolated scroll zone */
+.facts ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.1vh, 11px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+  min-height: 0;
+  /* Hide scrollbar visually but keep functionality */
+  scrollbar-width: none;
+}
+.facts ul::-webkit-scrollbar { display: none; }
 .facts li {
   padding-left: 20px;
   position: relative;
-  font-size: 0.91rem;
+  font-size: clamp(0.76rem, 2.1vw, 0.91rem);
   color: var(--muted);
-  line-height: 1.70;
+  line-height: 1.60;
+  flex-shrink: 0;
 }
 .facts li::before {
   content: '—';
@@ -228,7 +274,7 @@ input[type=range]::-moz-range-thumb {
   font-family: 'Space Mono', monospace;
   font-size: 0.65rem;
   color: var(--gold-dim);
-  top: 4px;
+  top: 3px;
 }
 </style>
 </head>
@@ -625,6 +671,21 @@ function update(val) {
 }
 
 sliderEl.addEventListener('input', () => update(parseInt(sliderEl.value)));
+
+// ── iOS touch fix: bypass native slider touch so we control it fully ──────
+// This prevents the slider from fighting with page-scroll gestures and
+// ensures a clean, reliable drag on iPhone & iPad.
+function handleSliderTouch(e) {
+  e.preventDefault(); // stop page scroll taking over
+  const touch = e.touches[0];
+  const rect  = sliderEl.getBoundingClientRect();
+  const pct   = Math.max(0, Math.min(1, (touch.clientX - rect.left) / rect.width));
+  const val   = Math.round(pct * 1000);
+  sliderEl.value = val;
+  update(val);
+}
+sliderEl.addEventListener('touchstart', handleSliderTouch, { passive: false });
+sliderEl.addEventListener('touchmove',  handleSliderTouch, { passive: false });
 
 window.addEventListener('resize', () => {
   positionTicks();
